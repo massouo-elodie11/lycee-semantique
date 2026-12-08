@@ -1,0 +1,113 @@
+@prefix ecole: <http://exemple.org/ecole#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+<http://exemple.org/ecole> a owl:Ontology ; rdfs:label "Un lycée dans le Web sémantique"@fr .
+
+# ===== 1. Modèle RDFS / OWL =====
+ecole:Personne a owl:Class ; rdfs:label "Personne"@fr .
+ecole:Eleve a owl:Class ; rdfs:subClassOf ecole:Personne ; rdfs:label "Élève"@fr ;
+    owl:disjointWith ecole:Enseignant .
+ecole:Enseignant a owl:Class ; rdfs:subClassOf ecole:Personne ; rdfs:label "Enseignant"@fr .
+ecole:Classe a owl:Class ; rdfs:label "Classe"@fr .
+ecole:Matiere a owl:Class ; rdfs:label "Matière"@fr .
+ecole:Evaluation a owl:Class ; rdfs:label "Évaluation"@fr .
+
+# Classe définie : élève majeur = élève dont l'âge est >= 18
+ecole:EleveMajeur a owl:Class ; rdfs:label "Élève majeur"@fr ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( ecole:Eleve
+            [ a owl:Restriction ; owl:onProperty ecole:age ;
+              owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ;
+                  owl:withRestrictions ( [ xsd:minInclusive 18 ] ) ] ] ) ] .
+
+ecole:estInscritDans a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "est inscrit dans"@fr ;
+    rdfs:domain ecole:Eleve ; rdfs:range ecole:Classe ; owl:inverseOf ecole:aPourEleve .
+ecole:aPourEleve a owl:ObjectProperty ; rdfs:label "a pour élève"@fr ;
+    rdfs:domain ecole:Classe ; rdfs:range ecole:Eleve .
+ecole:enseigne a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "enseigne"@fr ;
+    rdfs:domain ecole:Enseignant ; rdfs:range ecole:Matiere .
+ecole:enseigneA a owl:ObjectProperty ; rdfs:label "enseigne à"@fr ;
+    rdfs:domain ecole:Enseignant ; rdfs:range ecole:Classe .
+ecole:concerneEleve a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "concerne l'élève"@fr ;
+    rdfs:domain ecole:Evaluation ; rdfs:range ecole:Eleve .
+ecole:concerneMatiere a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "concerne la matière"@fr ;
+    rdfs:domain ecole:Evaluation ; rdfs:range ecole:Matiere .
+ecole:camaradeDe a owl:ObjectProperty, owl:SymmetricProperty ; rdfs:label "camarade de"@fr ;
+    rdfs:domain ecole:Eleve ; rdfs:range ecole:Eleve .
+
+ecole:nom a owl:DatatypeProperty ; rdfs:domain ecole:Personne ; rdfs:range xsd:string ; rdfs:label "nom"@fr .
+ecole:prenom a owl:DatatypeProperty ; rdfs:domain ecole:Personne ; rdfs:range xsd:string ; rdfs:label "prénom"@fr .
+ecole:age a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain ecole:Eleve ; rdfs:range xsd:integer ; rdfs:label "âge"@fr .
+ecole:ville a owl:DatatypeProperty ; rdfs:domain ecole:Eleve ; rdfs:range xsd:string ; rdfs:label "ville"@fr .
+ecole:niveau a owl:DatatypeProperty ; rdfs:domain ecole:Classe ; rdfs:range xsd:string ; rdfs:label "niveau"@fr .
+ecole:coefficient a owl:DatatypeProperty ; rdfs:domain ecole:Matiere ; rdfs:range xsd:integer ; rdfs:label "coefficient"@fr .
+ecole:valeur a owl:DatatypeProperty ; rdfs:domain ecole:Evaluation ; rdfs:range xsd:decimal ; rdfs:label "valeur (sur 20)"@fr .
+
+# ===== 2. Données =====
+ecole:Seconde_C a ecole:Classe ; rdfs:label "Seconde C"@fr ; ecole:niveau "Seconde" .
+ecole:Premiere_D a ecole:Classe ; rdfs:label "Première D"@fr ; ecole:niveau "Première" .
+ecole:Terminale_A a ecole:Classe ; rdfs:label "Terminale A"@fr ; ecole:niveau "Terminale" .
+
+ecole:Maths a ecole:Matiere ; rdfs:label "Mathématiques"@fr ; ecole:coefficient 4 .
+ecole:Informatique a ecole:Matiere ; rdfs:label "Informatique"@fr ; ecole:coefficient 3 .
+ecole:Physique a ecole:Matiere ; rdfs:label "Physique"@fr ; ecole:coefficient 3 .
+
+ecole:nkou a ecole:Enseignant ; ecole:nom "Nkou" ; ecole:prenom "Berthe" ; ecole:enseigne ecole:Maths ;
+    ecole:enseigneA ecole:Seconde_C, ecole:Premiere_D, ecole:Terminale_A .
+ecole:bello a ecole:Enseignant ; ecole:nom "Bello" ; ecole:prenom "Oumarou" ; ecole:enseigne ecole:Informatique ;
+    ecole:enseigneA ecole:Seconde_C, ecole:Premiere_D .
+ecole:fotso a ecole:Enseignant ; ecole:nom "Fotso" ; ecole:prenom "Clarisse" ; ecole:enseigne ecole:Physique ;
+    ecole:enseigneA ecole:Premiere_D, ecole:Terminale_A .
+
+ecole:awa a ecole:Eleve ; ecole:nom "Nkeng" ; ecole:prenom "Awa" ; ecole:age 16 ; ecole:ville "Douala" ; ecole:estInscritDans ecole:Seconde_C .
+ecole:abdu a ecole:Eleve ; ecole:nom "Mbarga" ; ecole:prenom "Abdou" ; ecole:age 17 ; ecole:ville "Yaoundé" ; ecole:estInscritDans ecole:Seconde_C .
+ecole:lea a ecole:Eleve ; ecole:nom "Tchoua" ; ecole:prenom "Léa" ; ecole:age 16 ; ecole:ville "Garoua" ; ecole:estInscritDans ecole:Seconde_C .
+ecole:ibrahim a ecole:Eleve ; ecole:nom "Bouba" ; ecole:prenom "Ibrahim" ; ecole:age 18 ; ecole:ville "Garoua" ; ecole:estInscritDans ecole:Premiere_D .
+ecole:fanta a ecole:Eleve ; ecole:nom "Hamadou" ; ecole:prenom "Fanta" ; ecole:age 17 ; ecole:ville "Maroua" ; ecole:estInscritDans ecole:Premiere_D .
+ecole:sani a ecole:Eleve ; ecole:nom "Ndzana" ; ecole:prenom "Sani" ; ecole:age 18 ; ecole:ville "Yaoundé" ; ecole:estInscritDans ecole:Premiere_D .
+ecole:grace a ecole:Eleve ; ecole:nom "Ewane" ; ecole:prenom "Grace" ; ecole:age 19 ; ecole:ville "Douala" ; ecole:estInscritDans ecole:Terminale_A .
+ecole:yusuf a ecole:Eleve ; ecole:nom "Fotsing" ; ecole:prenom "Yusufa" ; ecole:age 19 ; ecole:ville "Bafoussam" ; ecole:estInscritDans ecole:Terminale_A .
+
+ecole:ev01 a ecole:Evaluation ; ecole:concerneEleve ecole:awa ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 14 .
+ecole:ev02 a ecole:Evaluation ; ecole:concerneEleve ecole:awa ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 17 .
+ecole:ev03 a ecole:Evaluation ; ecole:concerneEleve ecole:awa ; ecole:concerneMatiere ecole:Physique ; ecole:valeur 12 .
+ecole:ev04 a ecole:Evaluation ; ecole:concerneEleve ecole:abdu ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 11 .
+ecole:ev05 a ecole:Evaluation ; ecole:concerneEleve ecole:abdu ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 13 .
+ecole:ev06 a ecole:Evaluation ; ecole:concerneEleve ecole:abdu ; ecole:concerneMatiere ecole:Physique ; ecole:valeur 9 .
+ecole:ev07 a ecole:Evaluation ; ecole:concerneEleve ecole:lea ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 16 .
+ecole:ev08 a ecole:Evaluation ; ecole:concerneEleve ecole:lea ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 15 .
+ecole:ev09 a ecole:Evaluation ; ecole:concerneEleve ecole:ibrahim ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 9 .
+ecole:ev10 a ecole:Evaluation ; ecole:concerneEleve ecole:ibrahim ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 12 .
+ecole:ev11 a ecole:Evaluation ; ecole:concerneEleve ecole:ibrahim ; ecole:concerneMatiere ecole:Physique ; ecole:valeur 10 .
+ecole:ev12 a ecole:Evaluation ; ecole:concerneEleve ecole:fanta ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 13 .
+ecole:ev13 a ecole:Evaluation ; ecole:concerneEleve ecole:fanta ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 18 .
+ecole:ev14 a ecole:Evaluation ; ecole:concerneEleve ecole:sani ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 8 .
+ecole:ev15 a ecole:Evaluation ; ecole:concerneEleve ecole:sani ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 10 .
+ecole:ev16 a ecole:Evaluation ; ecole:concerneEleve ecole:grace ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 15 .
+ecole:ev17 a ecole:Evaluation ; ecole:concerneEleve ecole:grace ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 16 .
+ecole:ev18 a ecole:Evaluation ; ecole:concerneEleve ecole:grace ; ecole:concerneMatiere ecole:Physique ; ecole:valeur 14 .
+ecole:ev19 a ecole:Evaluation ; ecole:concerneEleve ecole:yusuf ; ecole:concerneMatiere ecole:Maths ; ecole:valeur 12 .
+ecole:ev20 a ecole:Evaluation ; ecole:concerneEleve ecole:yusuf ; ecole:concerneMatiere ecole:Informatique ; ecole:valeur 11 .
+
+# ===== 3. Liaison des données (Linked Data) =====
+ecole:Ville a owl:Class ; rdfs:label "Ville"@fr .
+ecole:habiteVille a owl:ObjectProperty ; rdfs:label "habite la ville"@fr ;
+    rdfs:domain ecole:Eleve ; rdfs:range ecole:Ville .
+
+ecole:Douala a ecole:Ville ; rdfs:label "Douala"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Douala> .
+ecole:Yaounde a ecole:Ville ; rdfs:label "Yaoundé"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Yaound%C3%A9> .
+ecole:Garoua a ecole:Ville ; rdfs:label "Garoua"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Garoua> .
+ecole:Maroua a ecole:Ville ; rdfs:label "Maroua"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Maroua> .
+ecole:Bafoussam a ecole:Ville ; rdfs:label "Bafoussam"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Bafoussam> .
+
+ecole:awa ecole:habiteVille ecole:Douala .
+ecole:abdu ecole:habiteVille ecole:Yaounde .
+ecole:lea ecole:habiteVille ecole:Garoua .
+ecole:ibrahim ecole:habiteVille ecole:Garoua .
+ecole:fanta ecole:habiteVille ecole:Maroua .
+ecole:sani ecole:habiteVille ecole:Yaounde .
+ecole:grace ecole:habiteVille ecole:Douala .
+ecole:yusuf ecole:habiteVille ecole:Bafoussam .
