@@ -98,10 +98,15 @@ ecole:habiteVille a owl:ObjectProperty ; rdfs:label "habite la ville"@fr ;
     rdfs:domain ecole:Eleve ; rdfs:range ecole:Ville .
 
 ecole:Douala a ecole:Ville ; rdfs:label "Douala"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Douala> .
+ecole:Douala owl:sameAs <http://dbpedia.org/resource/Douala> .
 ecole:Yaounde a ecole:Ville ; rdfs:label "Yaoundé"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Yaound%C3%A9> .
+ecole:Yaounde owl:sameAs <http://dbpedia.org/resource/Yaoundé> .
 ecole:Garoua a ecole:Ville ; rdfs:label "Garoua"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Garoua> .
+ecole:Garoua owl:sameAs <http://dbpedia.org/resource/Garoua> .
 ecole:Maroua a ecole:Ville ; rdfs:label "Maroua"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Maroua> .
+ecole:Maroua owl:sameAs <http://dbpedia.org/resource/Maroua> .
 ecole:Bafoussam a ecole:Ville ; rdfs:label "Bafoussam"@fr ; rdfs:seeAlso <https://fr.wikipedia.org/wiki/Bafoussam> .
+ecole:Bafoussam owl:sameAs <http://dbpedia.org/resource/Bafoussam> .
 
 ecole:awa ecole:habiteVille ecole:Douala .
 ecole:abdu ecole:habiteVille ecole:Yaounde .
