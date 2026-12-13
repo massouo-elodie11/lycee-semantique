@@ -1,0 +1,166 @@
+REQUÊTES SPARQL – Fuseki (dataset : lycee)
+Chaque requête est complète : copie-la, colle-la dans l'onglet Query, puis lance-la (▶).
+
+=== 0. Vérification : les données sont chargées ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 100
+
+=== Q1 – Élèves triés par nom ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?nom ?prenom WHERE { ?e a ecole:Eleve ; ecole:nom ?nom ; ecole:prenom ?prenom }
+ORDER BY ?nom
+# Résultat attendu : Bouba Ibrahim · Ewane Grace · Fotsing Yusufa · Hamadou Fanta · Mbarga Abdou · Ndzana Sani · Nkeng Awa · Tchoua Léa
+
+=== Q2 – Élèves de plus de 17 ans ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?nom ?prenom ?age WHERE { ?e a ecole:Eleve ; ecole:nom ?nom ; ecole:prenom ?prenom ; ecole:age ?age .
+  FILTER(?age > 17) }
+ORDER BY DESC(?age) ?nom
+# Résultat attendu : Ewane Grace 19 · Fotsing Yusufa 19 · Bouba Ibrahim 18 · Ndzana Sani 18
+
+=== Q3 – Élèves de Seconde C ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?nom ?prenom WHERE { ?e ecole:estInscritDans ecole:Seconde_C ; ecole:nom ?nom ; ecole:prenom ?prenom }
+ORDER BY ?nom
+# Résultat attendu : Mbarga Abdou · Nkeng Awa · Tchoua Léa
+
+=== Q4 – Effectif par classe ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?classe (COUNT(?e) AS ?nb) WHERE { ?e ecole:estInscritDans ?c . ?c rdfs:label ?classe }
+GROUP BY ?classe ORDER BY DESC(?nb)
+# Résultat attendu : Première D 3 · Seconde C 3 · Terminale A 2
+
+=== Q5 – Moyenne et nombre de notes par matière ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?matiere (AVG(?v) AS ?moyenne) (COUNT(?v) AS ?nb) WHERE {
+  ?ev ecole:concerneMatiere ?m ; ecole:valeur ?v . ?m rdfs:label ?matiere }
+GROUP BY ?matiere ORDER BY DESC(?moyenne)
+# Résultat attendu : Informatique 14.00 (8) · Mathématiques 12.25 (8) · Physique 11.25 (4)
+
+=== Q6 – Max et min en informatique ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT (MAX(?v) AS ?max) (MIN(?v) AS ?min) WHERE { ?ev ecole:concerneMatiere ecole:Informatique ; ecole:valeur ?v }
+# Résultat attendu : max = 18 · min = 10
+
+=== Q7 – Moyenne par élève > 13 ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?nom ?prenom (AVG(?v) AS ?moyenne) WHERE {
+  ?ev ecole:concerneEleve ?e ; ecole:valeur ?v . ?e ecole:nom ?nom ; ecole:prenom ?prenom }
+GROUP BY ?nom ?prenom HAVING (AVG(?v) > 13) ORDER BY DESC(?moyenne)
+# Résultat attendu : Tchoua Léa 15.50 · Hamadou Fanta 15.50 · Ewane Grace 15.00 · Nkeng Awa 14.33
+
+=== Q8 – Moyenne par classe ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?classe (AVG(?v) AS ?moyenne) WHERE {
+  ?ev ecole:concerneEleve ?e ; ecole:valeur ?v . ?e ecole:estInscritDans ?c . ?c rdfs:label ?classe }
+GROUP BY ?classe ORDER BY DESC(?moyenne)
+# Résultat attendu : Terminale A 13.60 · Seconde C 13.38 · Première D 11.43
+
+=== Q9 – Villes avec au moins 2 élèves ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?ville (COUNT(?e) AS ?nb) (GROUP_CONCAT(?prenom; separator=", ") AS ?eleves) WHERE {
+  ?e a ecole:Eleve ; ecole:ville ?ville ; ecole:prenom ?prenom }
+GROUP BY ?ville HAVING (COUNT(?e) >= 2) ORDER BY DESC(?nb) ?ville
+# Résultat attendu : Douala 2 (Awa, Grace) · Garoua 2 (Léa, Ibrahim) · Yaoundé 2 (Abdou, Sani)
+
+=== Q10 – Top 3 par moyenne pondérée ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?nom ?prenom ((SUM(?v * ?coef) / SUM(?coef)) AS ?moyPond) WHERE {
+  ?ev ecole:concerneEleve ?e ; ecole:concerneMatiere ?m ; ecole:valeur ?v .
+  ?m ecole:coefficient ?coef . ?e ecole:nom ?nom ; ecole:prenom ?prenom }
+GROUP BY ?nom ?prenom ORDER BY DESC(?moyPond) LIMIT 3
+# Résultat attendu : Tchoua Léa 15.57 · Hamadou Fanta 15.14 · Ewane Grace 15.00
+
+=== Q11 – Un élève a-t-il eu moins de 10 en maths ? ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+ASK { ?ev ecole:concerneMatiere ecole:Maths ; ecole:valeur ?v . FILTER(?v < 10) }
+# Résultat attendu : true (Ibrahim 9, Sani 8)
+
+=== Q12 – Nombre de personnes (sans connaître la sous-classe) ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT (COUNT(DISTINCT ?p) AS ?nb) WHERE { ?p a ?c . ?c rdfs:subClassOf* ecole:Personne }
+# Résultat attendu : 11 (8 élèves + 3 enseignants)
+
+=== Q13 – Graphe de camarades ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+CONSTRUCT { ?a ecole:camaradeDe ?b } WHERE {
+  ?a ecole:estInscritDans ?c . ?b ecole:estInscritDans ?c . FILTER(?a != ?b) }
+# Résultat attendu : 14 triplets (7 paires × 2 sens) : 3 paires en Seconde C, 3 en Première D, 1 en Terminale A.
+
+=== Bonus 1 – Enseignants par classe ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?classe (GROUP_CONCAT(?nom; separator=", ") AS ?enseignants) WHERE {
+  ?t ecole:enseigneA ?c ; ecole:nom ?nom . ?c rdfs:label ?classe } GROUP BY ?classe
+# Résultat attendu : Seconde C : Nkou, Bello · Première D : Nkou, Bello, Fotso · Terminale A : Nkou, Fotso
+
+=== Bonus 2 – Élèves sans note de physique ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?prenom WHERE { ?e a ecole:Eleve ; ecole:prenom ?prenom .
+  FILTER NOT EXISTS { ?ev ecole:concerneEleve ?e ; ecole:concerneMatiere ecole:Physique } }
+# Résultat attendu : Léa · Fanta · Sani · Yusufa
+
+=== Liaison des données : villes et liens externes ===
+PREFIX ecole: <http://exemple.org/ecole#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+SELECT ?ville ?lien WHERE { ?ville rdfs:seeAlso ?lien }
+# Résultat attendu : 5 lignes (Douala, Yaoundé, Garoua, Maroua, Bafoussam)
+
+Requête 1 : afficher les liens owl:sameAs qui relient chaque ville du lycée à sa ressource équivalente dans DBpedia (liaison des données).
+
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?ville ?externe
+WHERE { ?ville owl:sameAs ?externe }
+
+
+Requête 2 : afficher les liens rdfs:seeAlso qui renvoient chaque ville vers sa page Wikipédia (ressource complémentaire).
+
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?ville ?lien
+WHERE { ?ville rdfs:seeAlso ?lien }
+
+
+Requête 3 : interroger DBpedia à partir des liens owl:sameAs pour récupérer la population de chaque ville (requête fédérée, connexion internet requise).
+
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX dbo: <http://dbpedia.org/ontology/>
+SELECT ?ville ?population
+WHERE {
+  ?ville owl:sameAs ?ext .
+  SERVICE <https://dbpedia.org/sparql> {
+    ?ext dbo:populationTotal ?population .
+  }
+}
+
